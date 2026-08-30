@@ -1,281 +1,205 @@
-# Data Analytics - Level 2 Task 1: House Price Prediction
+# 🏠 House Price Prediction Using Linear Regression
 
 ## 📌 Project Overview
 
-This project focuses on predicting house sale prices using **Linear Regression**.
+This project focuses on predicting house sale prices using the Ames Housing dataset.
 
-Two regression approaches were developed and compared:
+The goal was to build a Linear Regression model that predicts the `SalePrice` of houses using different numerical and categorical features.
 
-1. **Original Linear Regression**
-2. **Log-Transformed Linear Regression**
-
-The goal was to build a complete machine learning workflow, evaluate both models, select the better-performing model, and generate predictions for the test dataset.
+I performed exploratory data analysis, handled missing values, encoded categorical features, trained a Linear Regression model, analyzed its errors, and improved the model using a log transformation of the target variable.
 
 ---
 
-## 🎯 Objective
+## 🎯 Objectives
 
-The objective of this project is to predict the **SalePrice** of houses based on the available features in the dataset.
-
-The project demonstrates important steps in a machine learning workflow, including:
-
-- Data preparation
-- Feature separation
-- Missing-value handling
-- Categorical feature encoding
-- Pipeline construction
-- Model training
-- Model evaluation
-- Residual analysis
-- Log transformation
-- Model comparison
-- Test-set prediction
-- Submission file creation
+- Understand the structure of the housing dataset
+- Perform exploratory data analysis
+- Analyze missing values
+- Identify important numerical features
+- Handle numerical and categorical features
+- Build a Linear Regression model
+- Evaluate the model using MAE, RMSE, and R²
+- Analyze prediction errors using residuals
+- Apply log transformation to improve the model
+- Compare model performance
+- Generate predictions for the test dataset
+- Create a `submission.csv` file
 
 ---
 
 ## 📂 Dataset
 
-The project uses the **House Prices - Advanced Regression Techniques** dataset.
+The project uses the Ames Housing / House Prices dataset.
 
-### Files
+### Dataset information
 
-- `train.csv` — Training data containing house features and the target variable `SalePrice`
-- `test.csv` — Test data used to generate final predictions
-- `sample_submission.csv` — Sample submission format
+- Training rows: **1,460**
+- Original columns: **81**
+- Numerical features: **36**
+- Categorical features: **43**
+- Target variable: **`SalePrice`**
 
-The target variable is:
+The `Id` column was removed from the model features because it is an identifier rather than a meaningful house characteristic.
 
-```text
-SalePrice
+---
 
-🔍 Feature Overview
+## 🛠️ Technologies Used
 
-After separating the features by data type:
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- Jupyter Notebook
 
-* Numerical features: 36
-* Categorical features: 43
+---
 
-The numerical and categorical features were processed separately using a preprocessing pipeline.
+## 🔎 Exploratory Data Analysis
 
-⸻
+I first explored the dataset structure, data types, missing values, and the distribution of house prices.
 
-🧹 Data Preprocessing
+The target variable `SalePrice` showed a right-skewed distribution, with most houses concentrated at lower and middle price ranges and fewer houses at very high prices.
 
-Numerical Features
+### Important numerical features
+
+Some of the strongest correlations with `SalePrice` were:
+
+| Feature | Correlation |
+|---|---:|
+| OverallQual | 0.791 |
+| GrLivArea | 0.709 |
+| GarageCars | 0.640 |
+| GarageArea | 0.623 |
+| TotalBsmtSF | 0.614 |
+| 1stFlrSF | 0.606 |
+| FullBath | 0.567 |
+| TotRmsAbvGrd | 0.534 |
+| YearBuilt | 0.523 |
+| YearRemodAdd | 0.507 |
+
+`OverallQual` and `GrLivArea` had particularly strong relationships with house prices.
+
+---
+
+## 🧹 Data Preprocessing
+
+The dataset contains both numerical and categorical variables.
+
+### Numerical Features
 
 Missing numerical values were handled using median imputation.
 
+```python
 SimpleImputer(strategy="median")
-
-
-Median imputation was applied to numerical features before model training.
-
 Categorical Features
 
 Missing categorical values were handled using the most frequent value.
 
 Categorical variables were then converted into numerical values using One-Hot Encoding.
-
 SimpleImputer(strategy="most_frequent")
 OneHotEncoder(handle_unknown="ignore")
 
-handle_unknown="ignore" allows the model to handle categories that may appear in the test data but were not present during training.
+A ColumnTransformer was used to combine the numerical and categorical preprocessing steps.
+
+A Scikit-learn Pipeline was used to connect preprocessing with the Linear Regression model.
 
 ⸻
 
-🔄 Preprocessing Pipeline
+📊 Model Training
 
-A ColumnTransformer was used to apply the appropriate preprocessing to numerical and categorical features.
+The dataset was divided into:
 
-The preprocessing workflow was:
+* 80% training data
+* 20% validation data
 
-Numerical Features
-        ↓
-Median Imputation
-        ↓
-Processed Numerical Features
-
-Categorical Features
-        ↓
-Most-Frequent Imputation
-        ↓
-One-Hot Encoding
-        ↓
-Processed Categorical Features
-
-        ↓
-ColumnTransformer
-        ↓
-Final Model Input
-
-Using a pipeline keeps preprocessing and model training organized and reproducible.
+A standard Linear Regression model was first trained as a baseline.
 
 ⸻
 
-🤖 Models
+📈 Model Evaluation
 
-1. Original Linear Regression
+The original Linear Regression model achieved:
+The model explained approximately 87.2% of the variation in house prices on the validation data.
 
-A standard LinearRegression model was trained using the preprocessed features.
+⸻
 
-2. Log-Transformed Linear Regression
+📉 Actual vs Predicted Prices
 
-For the second approach, the target variable was transformed using the natural logarithm:
+The following visualization compares the actual house prices with the prices predicted by the Linear Regression model.
 
+Points closer to the diagonal line represent more accurate predictions.
+
+🔬 Residual Analysis
+
+Residual analysis was performed to understand where the model makes errors.
+
+The residual plot shows the difference between the actual and predicted house prices.
+
+This analysis showed that the model had larger errors for some higher-priced houses and that the spread of errors increased at higher predicted prices.
+
+🔄 Log Transformation
+
+The SalePrice target variable was right-skewed, so I tested a second Linear Regression model using a log-transformed target.
+
+The target was transformed using:
 y_train_log = np.log(y_train)
 
+After making predictions, they were converted back to the original price scale:
 
-The Linear Regression model was then trained using the log-transformed target.
+y_pred = np.exp(y_pred_log)
 
-Predictions from the log scale were converted back to the original house-price scale before calculating MAE and RMSE.
+This improved the validation performance.
 
-⸻
+📚 What I Learned
 
-📊 Model Evaluation
+Through this project, I practiced:
 
-The models were evaluated on validation data using three metrics:
-
-MAE — Mean Absolute Error
-
-Measures the average absolute difference between actual and predicted prices.
-
-Lower MAE is better.
-
-RMSE — Root Mean Squared Error
-
-Measures prediction error while giving more weight to larger errors.
-
-Lower RMSE is better.
-
-R² Score
-
-Measures how much of the variation in the target variable is explained by the model.
-
-Higher R² is better.
-
-⸻
-
-📈 Model Performance
-
-Original Linear Regression
-
-🏆 Model Selection
-
-The Log-Transformed Linear Regression model performed better on the validation data.
-
-Compared with the original Linear Regression model, it achieved:
-
-* Lower MAE
-* Lower RMSE
-* Higher R² Score
-
-Therefore, the Log-Transformed Linear Regression model was selected as the final model for generating test-set predictions.
+* Exploratory Data Analysis
+* Missing-value analysis
+* Correlation analysis
+* Feature preparation
+* Numerical and categorical preprocessing
+* One-Hot Encoding
+* Median and mode imputation
+* ColumnTransformer
+* Scikit-learn Pipelines
+* Linear Regression
+* Train/validation splitting
+* MAE, RMSE, and R²
+* Residual analysis
+* Target transformation
+* Model comparison
+* Test-set prediction
+* Creating a submission file
 
 ⸻
 
-📊 Visualizations
+🚀 Future Improvements
 
-Actual vs Predicted House Prices
+Possible future improvements include:
 
-This visualization compares the actual house prices with the model’s predicted prices.
-
-Points closer to the diagonal reference line indicate predictions closer to the actual values.
-
-
-Residual Plot
-
-The residual plot shows the prediction errors against the predicted house prices.
-
-It helps visualize the distribution of errors and identify observations with relatively large residuals.
-
-
-📤 Test Predictions
-
-After selecting the log-transformed model, predictions were generated for the test dataset.
-
-The final predictions were saved in:
-
-submission.csv
-
-The submission file contains:
-
-Id
-SalePrice
-
-DataAnalytics-L2-Task1-House-Price-Prediction/
-│
-├── train.csv
-├── test.csv
-├── sample_submission.csv
-├── submission.csv
-│
-├── Task1_House_Price_Linear_Regression.ipynb
-│
-├── actual_vs_predicted.png
-├── residual_plot.png
-│
-└── README.md
-
-
-🛠️ Technologies Used
-
-* Python
-* Pandas — Data manipulation and analysis
-* NumPy — Numerical operations and log transformation
-* Scikit-learn — Preprocessing, pipelines, Linear Regression and evaluation metrics
-* Matplotlib — Data visualization
-* Jupyter Notebook — Development and analysis environment
-
-⸻
-
-📚 Scikit-learn Techniques Used
-Pipeline
-ColumnTransformer
-SimpleImputer
-OneHotEncoder
-LinearRegression
-mean_absolute_error
-mean_squared_error
-r2_score
-
-💡 Key Learnings
-
-This project helped demonstrate practical experience with:
-
-* Preparing real-world datasets for machine learning
-* Separating numerical and categorical variables
-* Handling missing values
-* Using median and most-frequent imputation
-* Applying One-Hot Encoding
-* Building preprocessing pipelines
-* Using ColumnTransformer
-* Training Linear Regression models
-* Applying log transformation to a target variable
-* Converting predictions back to the original scale
-* Evaluating regression models
-* Comparing multiple models
-* Analyzing residuals
-* Creating useful visualizations
-* Generating predictions for unseen test data
-* Creating a final submission CSV file
+* Ridge Regression
+* Lasso Regression
+* Elastic Net
+* Cross-validation
+* Hyperparameter tuning
+* Feature selection
+* Tree-based regression models
+* Gradient boosting models
 
 ⸻
 
 ✅ Conclusion
 
-The project successfully developed and evaluated two Linear Regression approaches for house price prediction.
+This project demonstrates a complete machine learning workflow for house price prediction.
 
-The Log-Transformed Linear Regression model achieved the best validation performance with an R² score of 0.9153, MAE of 16,793.41, and RMSE of 25,490.48.
+I started with exploratory data analysis and preprocessing, then built a baseline Linear Regression model. After analyzing the target distribution and residuals, I tested a log-transformed target.
 
-Based on these validation results, the log-transformed model was selected as the final model and used to generate predictions for the test dataset.
+The log-transformed Linear Regression model achieved the best validation performance with:
+
+R²: 0.9153
+
+It was therefore selected as the final model for generating test-set predictions.
 
 The final predictions were saved in submission.csv.
-
-⸻
-
-👩‍💻 Author
-
-Nisha Bansari
-
-Data Analytics & Machine Learning Projects
